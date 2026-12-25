@@ -1,8 +1,8 @@
 # basePack2 项目接手试用版
 
-在 OpenAI Codex 桌面版的新项目里，Main 先派专职 Manager。Manager 叫直属检索员查上次的决定和原证，核对版本，交还开工回执。Main 按回执读必读文档、完成委托。执行者提交成果时可以一起登记实际采用的材料、关系和疑错。下一次接手能从现有成果查回当初的版本，也能按关键词找改变过结论的原文。
+在 OpenAI Codex 桌面版的新项目里，Main 先派专职流程监督员（命令沿用 Manager）。Manager 叫直属检索员查上次的决定和原证，核对版本，交还开工回执。Main 按回执读必读文档、完成委托。执行者提交成果时可以一起登记实际采用的材料、关系和疑错。下一次接手能从现有成果查回当初的版本，也能按关键词找改变过结论的原文。
 
-本地试用包 `0.3.1`。首次试用请先在项目副本里核对[接入和授权](#接入已有资料)，交付后用[交接记录](#复核谁在何时拿到依据)验明收件和采用。原有项目先看[升级与恢复](#升级与恢复)。试用项目由使用者自行选择。
+本地开发包 `0.4.0a5`。首次试用请先在项目副本里核对[接入和授权](#接入已有资料)，交付后用[交接记录](#复核谁在何时拿到依据)验明收件和采用。已有自定义入口的项目可[独立接入](#保留已有项目入口)。[现场采集](#本地采集与导出)默认仅在本机进行。原有标准实例先看[升级与恢复](#升级与恢复)。试用项目由使用者自行选择。
 
 既可以凭一句“上次桌上那块蓝色板子”或半张截图找照片，也能从一份成品查回某一页实际采用的图片。普通找图可有几个合用的候选。要证明当时采用了哪一版，还要核对成品、位置、采用回执和原件。详见[图片检索](#凭画面找原件)。
 
@@ -13,7 +13,7 @@
 在有 Python 3.10 以上版本的 Windows 电脑上，用 PowerShell 7 打开安装包所在目录。下例创建独立项目和环境，全程离线，不更改全局 Python。已经有 basePack2 项目的先看[升级与恢复](#升级与恢复)。
 
 ```powershell
-$wheel = (Resolve-Path './basepack2-0.3.1-py3-none-any.whl').Path
+$wheel = (Resolve-Path './basepack2-0.4.0a5-py3-none-any.whl').Path
 $dir = Join-Path $HOME ('trial-' + [guid]::NewGuid())
 python -m venv "$dir/.venv"
 if ($LASTEXITCODE -ne 0) { throw '请检查 Python 和 venv' }
@@ -33,12 +33,12 @@ $dir
 
 ## 安装和建项目
 
-发行名、Python 模块和命令都叫 `basepack2`。旧项目 Basepack 1 使用 `basepack`，可以保留。请核对 `basepack2 --version` 显示 `basepack2 0.3.1`。
+发行名、Python 模块和命令都叫 `basepack2`。旧项目 Basepack 1 使用 `basepack`，可以保留。请核对 `basepack2 --version` 显示 `basepack2 0.4.0a5`。
 
 需要 Python 3.10 以上。基础文字和项目关系图功能只用标准库。以下示例用 PowerShell 7，在 wheel 所在目录的独立 Python 环境中执行。
 
 ```powershell
-python -m pip install --no-index --no-deps ./basepack2-0.3.1-py3-none-any.whl
+python -m pip install --no-index --no-deps ./basepack2-0.4.0a5-py3-none-any.whl
 basepack2 --version
 ```
 
@@ -47,8 +47,8 @@ basepack2 --version
 看图时在命令环境安装 `images`，本地图文模型另在兼容 CUDA 的环境安装 `vision`。例如已在 `packages` 备齐对应 Python、系统与显卡的依赖包时，分别在两个环境执行相应的一行。模型权重另行准备，见[模型配置](#向量和开发接口)。
 
 ```powershell
-python -m pip install --no-index --find-links ./packages './basepack2-0.3.1-py3-none-any.whl[images]'
-python -m pip install --no-index --find-links ./packages './basepack2-0.3.1-py3-none-any.whl[vision]'
+python -m pip install --no-index --find-links ./packages './basepack2-0.4.0a5-py3-none-any.whl[images]'
+python -m pip install --no-index --find-links ./packages './basepack2-0.4.0a5-py3-none-any.whl[vision]'
 ```
 
 普通初始化只接受新建或空的本地目录。已完成初始化的项目再次执行时保留原文件和项目身份。非空目录有冲突就停止，初始化意外中断也保留现场。已有资料按下节预检。下面用新目录演示一项有实际限制的开工核对。
@@ -64,6 +64,42 @@ basepack2 check
 在桌面版打开这个新项目。项目 `AGENTS.md` 指向 `.agents/skills/agent-team/SKILL.md`。正式使用时发送普通委托即可，例如「核对第三组能否放进正文」。用桌面版的实际派工、回传和本地回执核对执行情况。所有命令在新项目根执行，也可以使用 `basepack2 --root DIR check` 这样的形式指定根目录。
 
 项目的命令前缀应在新开的桌面对话里也能运行。使用项目内的虚拟环境时，可在初始化之后将环境装在 `.venv`，桌面命令统一使用 `& '.\.venv\Scripts\python.exe' -m basepack2`。
+
+## 保留已有项目入口
+
+已有 `AGENTS.md`、团队技能或自己的必读顺序时，用独立接入。把解释器、固定安装包和状态放到原项目外。沿用原项目的派工、写稿与验收方式。每次对话先按原入口开工，再明确指定下列前缀。原项目带有 `.basepack` 的，请先核对原实例，避免两套状态并用。
+
+```powershell
+# $py 是已在项目外装好本版的 python.exe。将示例路径和文件名换成实际已授权的内容。
+$root = (Resolve-Path 'D:\项目\既有项目').Path
+$state = 'D:\本机工作区\独立实例一'
+$bp = @('-I','-m','basepack2','--root',$root,'--binding',$state)
+& $py @bp bind --check
+& $py @bp bind --required AGENTS.md --required devDoc/README.md
+& $py @bp check
+& $py @bp memory sync --allow '规则.md' --history '规则.md' --encoder none
+& $py @bp memory search --thread demo --worker W-demo --request rules --key r1 --query '适用范围' --channel text --encoder none
+```
+
+- 状态目录的父目录须已存在。预检只看路径，`project_writes` 应为空。确认实例位置和权限后才运行 `bind`。`--required` 可省略或按原顺序重复，只授读取。留存、回读和撤权沿用[资料授权](#接入已有资料)。后续命令均将 `basepack2` 换成 `& $py @bp`。独立模式不向项目写入模板，也不导入聊天到项目目录。
+- 把 `binding show` 给出的 `startup` 和 `check_command` 留在本机供下次开工。核对项目、包版本、解释器和 `package_sha256`。此摘要覆盖已安装的程序与模板，安装包文件另按 SHA256SUMS 核对。`check` 还会列出可核对的 Git 提交、获准路径变化和留存版本。切换分支后重查。已索引文件换版，先核原件再同步，另开请求。需查旧版时明确用 `--history`。
+- 用 `binding disable` 暂停，`binding enable` 恢复。`binding unbind` 解除绑定并保留本机记录。同一对目录重新 `bind` 可恢复。固定安装件、克隆或目录不符时先沿原项目直接查证。这个版本不支持独立实例原地升级、备份恢复或跨克隆搬库。保留原环境，需换版本时另建隔离实例，重新核对授权。
+
+## 本地采集与导出
+
+默认在项目状态区保留多路排名，结合正常的开工、展示、核读、交接和采用回执复核。不同对话请用不同 `--thread`。已存在的业务回执也可能进入预览。未通过这些入口的操作无法自动补记，缺记录不能推断为拒用。后台排名不算展示或采用。没有自动上传。
+
+```powershell
+basepack2 memory capture status
+$view = basepack2 memory capture export --thread demo | ConvertFrom-Json
+$view
+# 获准复用、核对范围和字段后才生成本地副本
+basepack2 memory capture export --thread demo --confirm $view.preview
+```
+
+- 可用 `pause`、`resume` 暂停和恢复研发采集及后台对照，保留普通交付和项目学习。暂停期间的业务记录不补采。只关闭学习可为新请求选择 `baseline`。仅关闭后台可用 `{"name":"multi","shadow":[]}`。
+- 导出前后保持相同的范围和预览摘要。可用 `--after N --through M` 选取交接时间线上大于 N 且不超过 M 的记录。区间不含另行编号的开工与未带对话号的操作。副本含项目内稳定代号、确版关联、位置、排名与计量，不含原文、查询、路径和模型权重。代号仍可关联多次活动，交给他人前须单独核对授权。
+- `memory capture clear --thread demo` 排除该对话已有采集，清掉对应排名和包含它的受控副本。正常业务回执仍在。`memory purge --exports` 同时清理受控导出。手改副本、已复制的文件及备份另行管理。
 
 ## 接入已有资料
 
@@ -87,19 +123,35 @@ basepack2 memory coverage
 ```
 
 - 缺少尚未交付的成品可以继续。逐件核对 `gaps`。授权变更在解析前写入，即使个别文件失败也须核对实际授权。需要撤权时用 `basepack2 memory sync --revoke '依据.docx'`。旧备份和已复制的原件另行保管。
-- 覆盖旧件前核对 `coverage` 中 `versions` 的摘要与 `readable`，必要时先同步和回读。新文件落盘后执行 `basepack2 memory sync`。它对留存件核对字节，仅摄入新增和换版。默认尝试项目配置的编码器，`--encoder none` 仅做文字与关系检索。没有后台文件监视，Manager 在开工时按现有授权同步。
+- 覆盖旧件前核对 `coverage` 中 `versions` 的摘要与 `readable`，必要时先同步和回读。新文件落盘后执行 `basepack2 memory sync`。它对留存件核对字节，仅摄入新增和换版。默认尝试项目配置的编码器，`--encoder none` 仅做文字与关系检索。默认由 Manager 在开工时按现有授权同步。下述研发项目自动收录需要另行启用。
 - `current` 表示当前版本已入库，`changed` 表示有未同步的改动。另查 `missing-index`、缺件和解码错误。改名要单独授权新路径，`duplicates` 和 `possible_renames` 仅提示相同字节，不转移授权、引用或采用。确认改名后按需撤销原路径，撤销后其旧版也不能回读。 同步只对比文件摘要，缺片时按权限对相应文件单独执行 `memory ingest 文件名` 修复并重新核对。Markdown 明引跨批未绑定时查 `unresolved`。
 - 开新桌面对话，确认能用同一项目的命令前缀和入口。正常委托交件，检查实际成品和 `memory uses --thread T --business T`。改动一个条件后，换新对话要求更新和解释原决定，核对未改条件和更正分别采用哪一版。遇到缺口先核对权限、版本和解析结果。
 
 ### 文档原件和定位
 
-支持 DOCX 正文段落、XLSX 工作表及单元格、PPTX 幻灯片段落。PDF 文字层需选装 `pdf`，例如在安装包目录用 `python -m pip install --no-index --find-links ./packages './basepack2-0.3.1-py3-none-any.whl[pdf]'`，先备齐对应依赖。按整个文件授权，包括可能隐藏的表、幻灯片及公式。公式与保存时的缓存值分别标记，不重算公式。提取结果不能还原排版、图表和批注，扫描页不做 OCR，重要数字和图示要回原件核对。
+支持 DOCX 正文段落、XLSX 工作表及单元格、PPTX 幻灯片段落。PDF 文字层需选装 `pdf`，例如在安装包目录用 `python -m pip install --no-index --find-links ./packages './basepack2-0.4.0a5-py3-none-any.whl[pdf]'`，先备齐对应依赖。按整个文件授权，包括可能隐藏的表、幻灯片及公式。公式与保存时的缓存值分别标记，不重算公式。提取结果不能还原排版、图表和批注，扫描页不做 OCR，重要数字和图示要回原件核对。
 
 `locations` 给出正文位置，`empty_locations` 提示无文字的页、幻灯片或表。整件无正文、损坏、加密、缺组件会报缺口。单件上限 64 MiB、200 万字符、5 万处定位，PDF 最多 2,000 页，Office 单份 XML 最多 16 MiB、累计读取最多 64 MiB。只接入可信原件。定位与提取器版本、原始字节和提取正文的摘要一并保存。用 `basepack2 read '依据.docx' --history --sha256 SHA` 指定已留存的完整摘要，从返回的 `document.document_path` 打开临时原件，后续命令可能清理临时文件。
 
+### 独立研发项目的自动收录
+
+仅在用户明确授权整批资料、后续变更以及项目聊天的本地留存后启用。限独立绑定、已核对的本地 Git 工作树与相同用户的 Codex 桌面。命令中的解释器、根目录和实例沿用固定安装件，项目 ID 从 `check` 核对。
+
+```powershell
+$collect = @('-I','-m','basepack2.memory.dev_sync','--root',$root,'--binding',$instance,'--project-id',$projectId)
+& $py @collect --enable
+& $py @collect --status
+```
+
+首次读取工作树中已跟踪和未被忽略的研发文本、源码、配置、仓内会话及支持的文档，保留报告及代码的已跟踪归档。跳过临时工位、构建产物、本机私有设置、凭据、链接及嵌套项目。清单不含单独的图片、安装包和压缩包。桌面适配器按项目目录核对本机索引和会话归属，取当前可读的用户和助手公开消息，含存档及子任务。审批副本、工具日志、内部推理、提示和图片字节不进入聊天正文。敏感内容识别有局限，含机密的项目应改用逐项授权。
+
+授权和正文留在原实例。聊天按 `@codex/会话ID.md`，允许的隐藏开发文件按 `@workspace/` 下的别名留存，不向工作树写入聊天。新来源随授权范围自动登记，逐项撤权后不会在下次扫描重加。收录版进入原有图、查读和采用流程。大批文本先按全文索引提名候选、补取关联节点，再用原排序核对。普通段落片段最长 480 字符，批量收录片段最长 960 字符。两者都保留原文位置，补读窗口最多 960 字符。新增资料默认不做向量编码。
+
+启用后，开工的无授权参数 `memory sync` 也会扫描。可在本机用户会话运行 `& $py @collect --watch`，每次完成后间隔 60 秒再扫。常规增量按文件身份、大小和高精度修改时间查变，`--full` 强制重读。在 `check` 的 `collection` 或单独的 `--status` 中核对启用状态、末次完成时间、数量和缺口。使用 `--pause` 停止自动发现，另按需要撤回已有授权。只保存采集实际看到的版本，不遍历 Git 历史。两个扫描之间已覆盖的中间版本可能没有留存。
+
 ### 明确导出的聊天
 
-只导入获准留存的消息。输入为 UTF-8 JSON 数组，给每个来源固定一个 ID，每条消息使用原始唯一 ID。角色为 `user`、`dispatch`、`tool`、`assistant` 或 `correction`，纠正用 `corrects` 指向同源先前消息。直接读取桌面历史尚未接入。 导出物是项目根目录的普通明文文件，分享或提交项目时单独检查。每批输入与累计导出文件分别限 8 MiB、2 万条消息。
+只导入获准留存的消息。输入为 UTF-8 JSON 数组，给每个来源固定一个 ID，每条消息使用原始唯一 ID。角色为 `user`、`dispatch`、`tool`、`assistant` 或 `correction`，纠正用 `corrects` 指向同源先前消息。普通项目不直接读取桌面历史。 导出物是项目根目录的普通明文文件，分享或提交项目时单独检查。每批输入与累计导出文件分别限 8 MiB、2 万条消息。
 
 ```powershell
 basepack2 memory sync --allow review.bpchat.jsonl --history review.bpchat.jsonl
@@ -242,6 +294,29 @@ basepack2 read devDoc/project.md --history --sha256 $first.products[0].sha256
 
 摄入按标题、空段和最长 480 字符分段。片段位置从 0 开始，结束位置不包含在内。脚本登记片段、原件版本、归属和同批内可唯一绑定的 Markdown 相对文件链接。未解析的明引留在 `unresolved`。存量项目只扫描明确列出的授权路径，换版后对改动文件再运行 `memory ingest`。无路径时处理全部获准留存文件。请核查 `gaps`、`vector_gaps`，缺少向量时文字和图仍可用。
 
+## 不建团队也能查询和交件
+
+同一个获准项目中，任何经办人都能直接调用记忆命令。项目入口和当前授权决定能读写什么。命令里的执行号、收件人和请求号是定位信息。未核实的身份标为 unknown。需要专人检索时，经办人直接通过桌面派人，检索员把交件号交还提问者。只有开工和团队责任移交需要核实派工关系。
+
+沿用上面的示例。用 `check` 核对 runtime 中的版本、命令、写入目录和宿主权限。按问题重复指定 `memory coverage --need 路径`。current 可查，changed 要按授权同步，read-only 仅可直读，not-authorized 不探查原件。缺少可选组件时查对应的解析或索引缺口。现有项目档案不含未导入的桌面聊天。
+
+```powershell
+$q = basepack2 memory search --thread demo --key caption1 --query '正文暂缓' --channel text --history --limit 1 | ConvertFrom-Json
+$q.candidates
+```
+
+首次省略请求号时用唯一的操作键。检查实际候选，再给分、选段。下面假定只返回一项，且确实影响判断。
+
+```powershell
+basepack2 memory score --session $q.session --key caption1 --scores 95
+basepack2 memory open-many --session $q.session --pick check1 caption1 1 --context sentence
+basepack2 memory deliver --session $q.session --key pack1 --evidence check1 '旧稿适用范围' --stop '已核对'
+basepack2 memory manifest --session $q.session
+basepack2 memory receive --thread demo --recipient main --packet $q.request $q.worker pack1 takeCaption
+```
+
+同一执行沿用 session。换人时带原对话和请求号，另给执行号，共用剩余额度。完全相同的全文只在第一项显示一次，后面的 same_text_as 指向原编号，仍须逐版评分。continuation 提示前后还有文字，补读后把对应的核读键交回。对已确定的多段重复 `--pick 核读键 轮次键 编号`，对多包重复 `--packet 请求号 执行号 包号 领取键`。检查 completed 和 resume_at。失败后保留前项，原键重试。补包前用 `--state partial`，中断用 `--state interrupted --gap '原因'`，最后一包默认 complete。开工时监督员核对 manifest 和实际直属关系，签齐每一包。Main 查 status 中的 unclaimed 并亲领，晚到的包要更新开工回执。
+
 ## 一次检索怎样交回
 
 下面检索员要查旧稿当时怎样规定。首次搜索带 `--history`，可查已摄入的历版及状态。默认只看请求起点的最新有效记录。是否适用于今天仍须核对原证。查询结果若有歧义，可以换关键词再搜，使用新一轮的键。
@@ -254,8 +329,8 @@ basepack2 memory deliver --thread demo --request old-note --worker W-demo --key 
 basepack2 memory receipts --thread demo --request old-note --worker W-demo --key sent --recipient main --operation take1
 ```
 
-- 派工、检索、采用和查账均带同一个 `--thread`。已有多个桌面对话时，省略对话号的检索命令会要求补全。用 `memory receipts --legacy --request 旧请求名` 查 0.2.0 没有记录对话归属的历史包。旧包不能直接挂到新的开工或采用记录，须在新对话按原定位重新核读。
-- `--worker` 使用检索员的真实宿主句柄。多名检索员共用一个问题的 `--request`，在首次搜索时确定历史范围和共享预算。默认展示 48 件、回读 12 件、交回 6 件，可用 `--previews`、`--reads`、`--returns` 设置。每轮默认展示至多 8 件。授权收窄后按新授权另开请求。
+- 派工、检索、采用和查账均带同一个 `--thread`。记忆接口不从团队名单猜测对话。显式指定旧式请求号而省略对话号时只查无归属记录。用 `memory receipts --legacy --request 旧请求名` 查 0.2.0 没有记录对话归属的历史包。旧包不能用于证明新对话的开工派工，应按原定位重新核读。
+- `--worker` 在开工时用检索员的真实宿主句柄，普通查证可用独立执行号。多名检索员共用一个问题的 `--request`，在首次搜索时确定历史范围和共享预算。默认展示 48 件、回读 12 件、交回 6 件，可用 `--previews`、`--reads`、`--returns` 设置。每轮默认展示至多 8 件。授权收窄后按新授权另开请求。
 - `--scores` 按该轮展示顺序给每件 0 到 100 的整数分。脚本按分数降序，同分按确版身份排序。也可向 `score` 输入含 `id`、`revision`、`score` 的 JSON 数组。回读 `--pick r1 1` 取首轮展示第 1 件，编号从 1 开始。交件可重复 `--evidence` 和 `--gap`。只报缺口也要写停止原因。
 - 派工方用 `memory receipts` 取原文包。需要追查遗漏时加 `--trace`，可核展示、评分、打开、交回、已打开却未交回的确版。首包一经保存，后补的材料另记。Manager 在开工命令中用 `--delivery old-note sent` 绑定直属检索员的包。只读当前文件时保留 `--evidence` 用法，有历史授权却没收到检索包时会显示缺口。
 - 可重复 `--channel text`、`--channel vector`、`--channel pixel`、`--channel exact`、`--channel graph` 选择词法、文字语义、图文语义、原始字节一致及项目关系图。默认合用可用路径。图查询用 `--seed ID REV` 从确版起步，默认最多 2 跳、64 次展开，可用 `--edge-type`、`--direction`、`--conditions` 限定关系、方向、JSON 条件。每个候选保留至多 3 条路径，用 `memory get --id ID --revision REV` 回读原边或原文。历史记录加 `--history`。
@@ -337,7 +412,7 @@ basepack2 memory adopted --id $out.products[0].id --revision $out.products[0].re
 
 ## 提交成果和实际采用
 
-以下示例专门写旧约定的复盘。执行者采用上面交回的第 1 件时，随成品一次提交，自动登记成品版本、业务进展、实际采用事实和检索来源。
+以下示例专门写旧约定的复盘。执行者采用上面交回的第 1 件时，随成品一次提交，自动登记成品版本、实际采用事实和检索来源。
 
 ```powershell
 Set-Content result.md '初版规定第三组仅限附录，正文暂缓。' -Encoding utf8
@@ -356,15 +431,17 @@ basepack2 team status --thread demo
 
 `basepack2 memory timeline --thread demo` 按项目库登记顺序列出请求、检索、核读、交回、领取、直接取证和提交。请求保留当时的可见范围、图位置及检索配置。只返回仍可查证的记录。旧记录和撤权可能留下 `unknown-order` 或 `unavailable`。位置表示本库登记次序，不能推断人的阅读、理解或真实写稿时间。
 
-- 实际领件时，给单包 `memory receipts` 加 `--recipient main --operation take1`，其他接收人填写自己的已绑定句柄。直接取证时用 `basepack2 memory get --id ID --revision REV --history --thread T --recipient main --operation direct1`。同一次重试沿用操作键，新领件换键。省略这些参数的普通查询不证明到达。
+- 实际领件时，给单包 `memory receipts` 加 `--recipient main --operation take1`，其他接收人填写实际标识。直接取证时用 `basepack2 memory get --id ID --revision REV --history --thread T --recipient main --operation direct1`。同一次重试沿用操作键，新领件换键。省略这些参数的普通查询不证明到达。
 - 经办提交时填 `--actor main` 或实际句柄。可按实际进度填 `--stage decision`、`draft`、`delivery` 或 `revision`，不同稿件分键登记。已决定后才收到补包，保留原稿登记，明确新版实际用了哪些材料。
 - `search`、领件、直接取证和交件可加 `--runtime MODEL EFFORT PROOF_KEY`，只填有宿主依据的短标识。缺失的配置不能从默认派工值推定。正式排序不依据这次使用史学习。
 
 ## 同聊扩项和组织复评
 
-Manager 读完待办后用 `team sleep` 登记处理位置。Main 收到新要求时用 `progress --event scope-change` 记录业务事实。交件和已确认派工也会产生进展。执行者先核实桌面中原 Manager 已空闲，再用 `team claim` 认领接续。只有 `call_host` 为真时调用宿主的 `followup_task`，只传回执引用。宿主结果和原 Manager 实际接续分别用 `team wake-result` 和 `team resume` 登记。未知状态先核宿主，避免重复派工。
+Manager 读完待办后用 `team sleep` 登记处理位置。Main 收到新要求时用 `progress --event scope-change` 记录业务事实。已确认的组织派工会产生进展。普通查询、领件和提交不自动触发复评。需要跟进的交付可在提交时加 `--attention unowned-rework`。团队恢复后用 `memory deliveries --thread T --after 位置` 查交件，用 `team sync --thread T` 补记带标记的待办。只有确有待办才唤回。执行者先核实桌面中原 Manager 已空闲，再用 `team claim` 认领接续。只有 `call_host` 为真时调用宿主的 `followup_task`，只传回执引用。宿主结果和原 Manager 实际接续分别用 `team wake-result` 和 `team resume` 登记。未知状态先核宿主，避免重复派工。
 
 Manager 主动用 `team review` 逐项复评。遇到持续协调、返工和分支验收，Main 按判断派专职协调者，实际交接后用 `team apply` 确认责任版本。后续派工依次登记 `dispatch-intent`、`dispatch-claim`、宿主调用和 `dispatch-result`。桌面已失去原句柄时核实并用 `team recover` 交给替任者。详细命令见新项目的 `.agents/skills/agent-team/SKILL.md`。
+
+收尾先执行 `team sync --thread T`。检查清单版本、实际领取、待办和在途移交。全部通过再用 `team finish --thread T --key end1 --manager H --snapshot 校验值 --proof '交付依据'`，确认 supervisor.closed 为 1。检查后有变动就重新核实。需要完整复评时记录 finish 进展，复评后保持活跃，由 Main 运行 `team close` 并核对结果。
 
 ## 向量和开发接口
 
@@ -375,7 +452,17 @@ Manager 主动用 `team review` 逐项复评。遇到持续协调、返工和分
 - 图文编码器逐件编码图片和查询。文字语料按长度分组，填充到 2 的整数次幂或单件上限。单件含模板最多 1,536 个 token，文字批次最多 16 行，补齐后总数不超过 4,096。超长文字需拆分后再试。
 - 模型可在本机按需启动，短时复用同卡同配方的进程。准备好环境后执行 `basepack2 memory reindex --encoder qwen-vl`，核对建库结果和缺口。换模型或修复损坏索引时用 `reindex` 从获准原件重建。用 `basepack2 memory index-switch --encoder cuda-e5` 切回已建好且能核对的 E5 索引。切换后用新请求查询。进行中的请求沿用原绑定，原配方无法再用时须检查缺口并另开请求。选择 `none` 可停用向量。
 
-**排序与回放。** 检索请求首次登记时固定项目、图时点、授权范围、历史、索引、编码、策略、学习截点和共享预算。默认 `baseline` 收集正常业务事件，排序时不读取历史。可在首轮传 `--policy '{"name":"evidence","version":"1","group":"trial","limits":{"text":64,"pixel":64},"anchors":8,"pool":64,"batch":128}'` 试用整组选择。`limits` 分配各路候选，`anchors` 限制图起点，`pool` 是融合池，`batch` 可包含补选候选。`--limit` 控制本轮展示，`--previews`、`--reads` 和 `--returns` 限制全请求的工作量。`--draft` 传本轮草稿。`group` 隔离观察，`through` 指定已有事件截点。`ocr`、`captions`、`filenames` 可分别设为 `false` 排除相应检索线索。
+**排序与回放。** 检索请求首次登记时固定项目、图时点、授权范围、历史、索引、编码、策略、学习截点和共享预算。已开始的请求沿用原配置。新 `memory search` 默认用 `multi`。同一轮共用基础召回，先独立排序，再合并一份可核读的结果。两个位置起保护普通首项、精确命中与图中更正和反证，余位按正式策略顺序交错去重。一个位置取主策略首项。各检索员共用原有预算，不给每路另发名额。
+
+| 策略 | 本版行为 |
+| --- | --- |
+| 正式 `hybrid`、`baseline`、`table`、`neural` | 依次为显式记录与项目网络合用、普通召回、按用途查表与关联补件、由项目权重预测强度和关系。网络不可用时混合路优先沿用显式表，正式路全部失效则回到普通查找。核对 `gaps` 和 `selection.live` |
+| 后台 `forget`、`relations`、`combined`、`frozen` | 分别观察按用途及使用机会衰减、同交同用与共同伙伴补件、两者合用及固定初态。结果只进本地采集，排名留到至少 16 个或两倍展示位，取两者较大值，候选不足时取全部 |
+| 其他配置 | 首轮加 `--policy '{"name":"multi","live":["table","baseline"],"shadow":["neural"]}'` 指定参与顺序。新请求用 `--policy '{"name":"baseline"}'` 可跳过学习和后台计算，仍保留业务回执。底层 Python 接口保持原默认值 |
+
+训练在本机 CPU 上按项目和分组使用当前获准的历史，复用未变前缀。跨请求补记同一业务、纠正或撤权后按需重建。衰减只影响优先级。补件线索须核原件，未采用和未回复不自动记为退回。后台对照与正式检索在本轮同步运行，尚无独立排队或超时补算。实际效果待项目使用检验。
+
+可在首轮传 `--policy '{"name":"evidence","version":"1","group":"trial","limits":{"text":64,"pixel":64},"anchors":8,"pool":64,"batch":128}'` 试用整组选择。`limits` 分配各路候选，`anchors` 限制图起点，`pool` 是融合池，`batch` 可包含补选候选。`--limit` 控制本轮展示，`--previews`、`--reads` 和 `--returns` 限制全请求的工作量。`--draft` 传本轮草稿。`group` 隔离观察，`through` 指定已有事件截点。`ocr`、`captions`、`filenames` 可分别设为 `false` 排除相应检索线索。
 
 ## 模块和验证
 
@@ -396,4 +483,4 @@ python -B -m unittest discover -s tests -v
 python -B tools/verify_memory.py --paragraphs 1024
 ```
 
-当前支持获准的本地 UTF-8 文本、导出的聊天、静态图片及上述文档的可提取文字。直接采集桌面历史、自动 OCR、手动维护任务池和 HTCondor 尚未接入。自动遗忘、自动关系发现和项目专用神经网络仍在研究，本包未启用。脚本不能在桌面关闭后自行唤醒 agent。检索和开工记录可以验证处理过程，业务结论仍须由执行者核实。
+当前支持获准的本地 UTF-8 文本、导出的聊天、静态图片及上述文档的可提取文字。自动 OCR、手动维护任务池和 HTCondor 尚未接入。自动遗忘、自动关系发现和项目专用神经网络仍在研究，本包未启用。脚本不能在桌面关闭后自行唤醒 agent。检索和开工记录可以验证处理过程，业务结论仍须由执行者核实。
